@@ -1,0 +1,6 @@
+{
+  "name": "LIFE VISTA",
+  "description": "A persistent real-world-inspired life simulation platform featuring global mapping, family lineages, careers, education, and an interactive smartphone ecosystem. Created by Hanan Talib.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

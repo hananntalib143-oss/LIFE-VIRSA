@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Persistent life simulation character profile owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the player." },
+        "characterName": { "type": "string", "description": "In-game character full name." },
+        "ageYears": { "type": "integer", "description": "Character age in simulated years." },
+        "birthCity": { "type": "string", "description": "Birth city." },
+        "birthCountry": { "type": "string", "description": "Birth country." },
+        "currentCity": { "type": "string", "description": "Current city of residence." },
+        "currentCountry": { "type": "string", "description": "Current country of residence." },
+        "occupation": { "type": "string", "description": "Current job title or role." },
+        "educationLevel": { "type": "string", "description": "Highest completed or active education level." },
+        "currentActivity": { "type": "string", "description": "Current activity status." },
+        "generalCondition": { "type": "string", "description": "Overall life condition label." },
+        "weatherSummary": { "type": "string", "description": "Simulated local city weather summary." },
+        "simDay": { "type": "integer", "description": "Current simulation day counter." },
+        "simTimeLabel": { "type": "string", "description": "Current simulation time label." },
+        "health": { "type": "integer", "description": "Health meter 0-100." },
+        "energy": { "type": "integer", "description": "Energy meter 0-100." },
+        "mood": { "type": "integer", "description": "Mood meter 0-100." },
+        "happiness": { "type": "integer", "description": "Happiness meter 0-100." },
+        "socialStatus": { "type": "integer", "description": "Social status meter 0-100." },
+        "cashBalance": { "type": "integer", "description": "Cash on hand in virtual currency." },
+        "bankBalance": { "type": "integer", "description": "Bank account balance in virtual currency." },
+        "monthlySalary": { "type": "integer", "description": "Monthly income." },
+        "monthlyExpenses": { "type": "integer", "description": "Monthly recurring expenses." },
+        "codingSkill": { "type": "integer", "description": "Software & analytical skill 0-100." },
+        "leadershipSkill": { "type": "integer", "description": "Management & leadership skill 0-100." },
+        "communicationSkill": { "type": "integer", "description": "Communication skill 0-100." },
+        "financeSkill": { "type": "integer", "description": "Finance & business skill 0-100." },
+        "medicalSkill": { "type": "integer", "description": "Medical & care skill 0-100." },
+        "avatarUri": { "type": "string", "description": "Optional local photo picker URI." },
+        "publicDiscoverable": { "type": "boolean", "description": "Whether player opted into public directory." },
+        "savedLocationIds": { "type": "array", "description": "Saved world map place IDs." },
+        "favoriteLocationIds": { "type": "array", "description": "Favorite world map place IDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "characterName", "ageYears", "birthCity", "birthCountry",
+        "currentCity", "currentCountry", "occupation", "educationLevel",
+        "currentActivity", "generalCondition", "weatherSummary", "simDay", "simTimeLabel",
+        "health", "energy", "mood", "happiness", "socialStatus",
+        "cashBalance", "bankBalance", "monthlySalary", "monthlyExpenses",
+        "codingSkill", "leadershipSkill", "communicationSkill", "financeSkill", "medicalSkill",
+        "publicDiscoverable", "savedLocationIds", "favoriteLocationIds", "createdAt", "updatedAt"
+      ]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Persistent family member in the player's multi-generational tree.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "relationType": { "type": "string", "enum": ["PARENT", "SIBLING", "GRANDPARENT", "EXTENDED", "CHILD", "SPOUSE"] },
+        "generationLevel": { "type": "integer" },
+        "ageYears": { "type": "integer" },
+        "occupation": { "type": "string" },
+        "personality": { "type": "string" },
+        "currentActivity": { "type": "string" },
+        "relationshipScore": { "type": "integer" },
+        "familyHistory": { "type": "string" },
+        "birthCity": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "fullName", "relationType", "generationLevel", "ageYears",
+        "occupation", "personality", "currentActivity", "relationshipScore",
+        "familyHistory", "birthCity", "createdAt", "updatedAt"
+      ]
+    },
+    "LifeResponsibility": {
+      "title": "LifeResponsibility",
+      "description": "Active schedule item or responsibility for the character.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["WORK", "CLASS", "FAMILY", "BILL", "BUSINESS", "APPOINTMENT"] },
+        "scheduledTime": { "type": "string" },
+        "locationName": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "priority": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "scheduledTime", "locationName", "completed", "priority", "createdAt", "updatedAt"]
+    },
+    "CareerApplication": {
+      "title": "CareerApplication",
+      "description": "Job application and simulated interview outcome.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "jobId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "companyName": { "type": "string" },
+        "category": { "type": "string" },
+        "city": { "type": "string" },
+        "salaryAnnual": { "type": "integer" },
+        "status": { "type": "string", "enum": ["APPLIED", "INTERVIEWING", "OFFERED", "HIRED", "REJECTED"] },
+        "interviewScore": { "type": "integer" },
+        "feedback": { "type": "string" },
+        "resumeSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "jobId", "jobTitle", "companyName", "category", "city", "salaryAnnual", "status", "interviewScore", "feedback", "resumeSummary", "createdAt", "updatedAt"]
+    },
+    "AcademicRecord": {
+      "title": "AcademicRecord",
+      "description": "Course enrollment, academic progress, and virtual achievement certificate.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "institutionName": { "type": "string" },
+        "institutionCity": { "type": "string" },
+        "level": { "type": "string", "enum": ["SCHOOL", "COLLEGE", "UNIVERSITY", "INSTITUTE"] },
+        "courseName": { "type": "string" },
+        "subjectArea": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "attendancePercent": { "type": "integer" },
+        "examScore": { "type": "integer" },
+        "assignmentsDone": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "certificateCode": { "type": "string" },
+        "completionDateLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "institutionName", "institutionCity", "level", "courseName", "subjectArea", "progressPercent", "attendancePercent", "examScore", "assignmentsDone", "completed", "certificateCode", "completionDateLabel", "createdAt", "updatedAt"]
+    },
+    "VirtualAsset": {
+      "title": "VirtualAsset",
+      "description": "Real estate, business, shopping item, bank ledger transaction, or gallery snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "assetType": { "type": "string", "enum": ["PROPERTY", "BUSINESS", "PURCHASE", "BANK_TX", "GALLERY_PHOTO"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "city": { "type": "string" },
+        "valueAmount": { "type": "integer" },
+        "monthlyYield": { "type": "integer" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "assetType", "title", "subtitle", "city", "valueAmount", "monthlyYield", "details", "createdAt", "updatedAt"]
+    },
+    "PhoneMessage": {
+      "title": "PhoneMessage",
+      "description": "Virtual smartphone message, email, call log, social post, or calendar event.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "appChannel": { "type": "string", "enum": ["SMS", "EMAIL", "SOCIAL", "CALL_LOG", "CALENDAR"] },
+        "senderName": { "type": "string" },
+        "senderType": { "type": "string", "enum": ["NPC", "ORGANIZATION", "PLAYER"] },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "unread": { "type": "boolean" },
+        "timestampLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "appChannel", "senderName", "senderType", "subject", "body", "unread", "timestampLabel", "createdAt", "updatedAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Player privacy block and moderation report record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["BLOCK", "REPORT"] },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetId", "targetName", "actionType", "reason", "createdAt", "updatedAt"]
+    },
+    "PublicPlayer": {
+      "title": "PublicPlayer",
+      "description": "Opt-in non-PII public profile for registered LIFE VISTA players.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "city": { "type": "string" },
+        "country": { "type": "string" },
+        "occupation": { "type": "string" },
+        "socialStatus": { "type": "integer" },
+        "discoverable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "city", "country", "occupation", "socialStatus", "discoverable", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Primary character simulation state per authenticated player."
+    },
+    "/users/{userId}/family/{memberId}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Multi-generational family members owned by the player."
+    },
+    "/users/{userId}/responsibilities/{itemId}": {
+      "schema": { "$ref": "#/entities/LifeResponsibility" },
+      "description": "Daily life schedule and responsibilities."
+    },
+    "/users/{userId}/applications/{appId}": {
+      "schema": { "$ref": "#/entities/CareerApplication" },
+      "description": "Career portal applications and interview results."
+    },
+    "/users/{userId}/academics/{recordId}": {
+      "schema": { "$ref": "#/entities/AcademicRecord" },
+      "description": "Educational enrollments and virtual achievement certificates."
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/VirtualAsset" },
+      "description": "Owned properties, businesses, purchases, bank ledger, and gallery items."
+    },
+    "/users/{userId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/PhoneMessage" },
+      "description": "In-game smartphone messages, emails, calls, social posts, and calendar entries."
+    },
+    "/users/{userId}/safety_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Player-initiated block and report entries."
+    },
+    "/public_players/{playerId}": {
+      "schema": { "$ref": "#/entities/PublicPlayer" },
+      "description": "Opt-in non-PII public identity directory for registered players."
+    }
+  }
+}

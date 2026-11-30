@@ -1,0 +1,462 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isMeter(val) {
+      return val is int && val >= 0 && val <= 100;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidPlayerProfile(data, userId) {
+      return data.userId == userId &&
+        isBoundedString(data.characterName, 2, 60) &&
+        data.ageYears is int && data.ageYears >= 0 && data.ageYears <= 120 &&
+        isBoundedString(data.birthCity, 1, 80) &&
+        isBoundedString(data.birthCountry, 1, 80) &&
+        isBoundedString(data.currentCity, 1, 80) &&
+        isBoundedString(data.currentCountry, 1, 80) &&
+        isBoundedString(data.occupation, 1, 80) &&
+        isBoundedString(data.educationLevel, 1, 80) &&
+        isBoundedString(data.currentActivity, 1, 120) &&
+        isBoundedString(data.generalCondition, 1, 60) &&
+        isBoundedString(data.weatherSummary, 1, 80) &&
+        data.simDay is int && data.simDay >= 1 && data.simDay <= 1000000 &&
+        isBoundedString(data.simTimeLabel, 1, 40) &&
+        isMeter(data.health) &&
+        isMeter(data.energy) &&
+        isMeter(data.mood) &&
+        isMeter(data.happiness) &&
+        isMeter(data.socialStatus) &&
+        data.cashBalance is int && data.cashBalance >= 0 && data.cashBalance <= 1000000000 &&
+        data.bankBalance is int && data.bankBalance >= -10000000 && data.bankBalance <= 1000000000 &&
+        data.monthlySalary is int && data.monthlySalary >= 0 && data.monthlySalary <= 100000000 &&
+        data.monthlyExpenses is int && data.monthlyExpenses >= 0 && data.monthlyExpenses <= 100000000 &&
+        isMeter(data.codingSkill) &&
+        isMeter(data.leadershipSkill) &&
+        isMeter(data.communicationSkill) &&
+        isMeter(data.financeSkill) &&
+        isMeter(data.medicalSkill) &&
+        (!('avatarUri' in data) || data.avatarUri == null || isBoundedString(data.avatarUri, 0, 500)) &&
+        data.publicDiscoverable is bool &&
+        isValidStringList(data.savedLocationIds, 50) &&
+        isValidStringList(data.favoriteLocationIds, 50);
+    }
+
+    function isValidFamilyMember(data, userId) {
+      return data.userId == userId &&
+        isBoundedString(data.fullName, 1, 80) &&
+        data.relationType in ['PARENT', 'SIBLING', 'GRANDPARENT', 'EXTENDED', 'CHILD', 'SPOUSE'] &&
+        data.generationLevel is int && data.generationLevel >= -2 && data.generationLevel <= 2 &&
+        data.ageYears is int && data.ageYears >= 0 && data.ageYears <= 120 &&
+        isBoundedString(data.occupation, 1, 80) &&
+        isBoundedString(data.personality, 1, 80) &&
+        isBoundedString(data.currentActivity, 1, 120) &&
+        isMeter(data.relationshipScore) &&
+        isBoundedString(data.familyHistory, 1, 400) &&
+        isBoundedString(data.birthCity, 1, 80);
+    }
+
+    function isValidResponsibility(data, userId) {
+      return data.userId == userId &&
+        isBoundedString(data.title, 1, 120) &&
+        data.category in ['WORK', 'CLASS', 'FAMILY', 'BILL', 'BUSINESS', 'APPOINTMENT'] &&
+        isBoundedString(data.scheduledTime, 1, 40) &&
+        isBoundedString(data.locationName, 1, 100) &&
+        data.completed is bool &&
+        data.priority is int && data.priority >= 1 && data.priority <= 3;
+    }
+
+    function isValidCareerApplication(data, userId) {
+      return data.userId == userId &&
+        isBoundedString(data.jobId, 1, 60) &&
+        isBoundedString(data.jobTitle, 1, 100) &&
+        isBoundedString(data.companyName, 1, 100) &&
+        isBoundedString(data.category, 1, 60) &&
+        isBoundedString(data.city, 1, 80) &&
+        data.salaryAnnual is int && data.salaryAnnual >= 0 && data.salaryAnnual <= 100000000 &&
+        data.status in ['APPLIED', 'INTERVIEWING', 'OFFERED', 'HIRED', 'REJECTED'] &&
+        isMeter(data.interviewScore) &&
+        isBoundedString(data.feedback, 0, 500) &&
+        isBoundedString(data.resumeSummary, 1, 500);
+    }
+
+    function isValidAcademicRecord(data, userId) {
+      return data.userId == userId &&
+        isBoundedString(data.institutionName, 1, 120) &&
+        isBoundedString(data.institutionCity, 1, 80) &&
+        data.level in ['SCHOOL', 'COLLEGE', 'UNIVERSITY', 'INSTITUTE'] &&
+        isBoundedString(data.courseName, 1, 120) &&
+        isBoundedString(data.subjectArea, 1, 80) &&
+        isMeter(data.progressPercent) &&
+        isMeter(data.attendancePercent) &&
+        isMeter(data.examScore) &&
+        data.assignmentsDone is int && data.assignmentsDone >= 0 && data.assignmentsDone <= 50 &&
+        data.completed is bool &&
+        isBoundedString(data.certificateCode, 0, 64) &&
+        isBoundedString(data.completionDateLabel, 0, 40);
+    }
+
+    function isValidVirtualAsset(data, userId) {
+      return data.userId == userId &&
+        data.assetType in ['PROPERTY', 'BUSINESS', 'PURCHASE', 'BANK_TX', 'GALLERY_PHOTO'] &&
+        isBoundedString(data.title, 1, 120) &&
+        isBoundedString(data.subtitle, 0, 160) &&
+        isBoundedString(data.city, 1, 80) &&
+        data.valueAmount is int && data.valueAmount >= -10000000 && data.valueAmount <= 1000000000 &&
+        data.monthlyYield is int && data.monthlyYield >= -1000000 && data.monthlyYield <= 100000000 &&
+        isBoundedString(data.details, 0, 400);
+    }
+
+    function isValidPhoneMessage(data, userId) {
+      return data.userId == userId &&
+        data.appChannel in ['SMS', 'EMAIL', 'SOCIAL', 'CALL_LOG', 'CALENDAR'] &&
+        isBoundedString(data.senderName, 1, 80) &&
+        data.senderType in ['NPC', 'ORGANIZATION', 'PLAYER'] &&
+        isBoundedString(data.subject, 0, 120) &&
+        isBoundedString(data.body, 1, 500) &&
+        data.unread is bool &&
+        isBoundedString(data.timestampLabel, 1, 40);
+    }
+
+    function isValidSafetyReport(data, userId) {
+      return data.userId == userId &&
+        isBoundedString(data.targetId, 1, 128) &&
+        isBoundedString(data.targetName, 1, 80) &&
+        data.actionType in ['BLOCK', 'REPORT'] &&
+        isBoundedString(data.reason, 1, 300);
+    }
+
+    function isValidPublicPlayer(data, playerId) {
+      return data.userId == playerId &&
+        isBoundedString(data.displayName, 2, 60) &&
+        isBoundedString(data.city, 1, 80) &&
+        isBoundedString(data.country, 1, 80) &&
+        isBoundedString(data.occupation, 1, 80) &&
+        isMeter(data.socialStatus) &&
+        data.discoverable is bool;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'characterName', 'ageYears', 'birthCity', 'birthCountry',
+          'currentCity', 'currentCountry', 'occupation', 'educationLevel',
+          'currentActivity', 'generalCondition', 'weatherSummary', 'simDay', 'simTimeLabel',
+          'health', 'energy', 'mood', 'happiness', 'socialStatus',
+          'cashBalance', 'bankBalance', 'monthlySalary', 'monthlyExpenses',
+          'codingSkill', 'leadershipSkill', 'communicationSkill', 'financeSkill', 'medicalSkill',
+          'publicDiscoverable', 'savedLocationIds', 'favoriteLocationIds', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'characterName', 'ageYears', 'birthCity', 'birthCountry',
+          'currentCity', 'currentCountry', 'occupation', 'educationLevel',
+          'currentActivity', 'generalCondition', 'weatherSummary', 'simDay', 'simTimeLabel',
+          'health', 'energy', 'mood', 'happiness', 'socialStatus',
+          'cashBalance', 'bankBalance', 'monthlySalary', 'monthlyExpenses',
+          'codingSkill', 'leadershipSkill', 'communicationSkill', 'financeSkill', 'medicalSkill',
+          'avatarUri', 'publicDiscoverable', 'savedLocationIds', 'favoriteLocationIds', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidPlayerProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidPlayerProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'characterName', 'ageYears', 'currentCity', 'currentCountry',
+          'occupation', 'educationLevel', 'currentActivity', 'generalCondition',
+          'weatherSummary', 'simDay', 'simTimeLabel', 'health', 'energy', 'mood',
+          'happiness', 'socialStatus', 'cashBalance', 'bankBalance',
+          'monthlySalary', 'monthlyExpenses', 'codingSkill', 'leadershipSkill',
+          'communicationSkill', 'financeSkill', 'medicalSkill', 'avatarUri',
+          'publicDiscoverable', 'savedLocationIds', 'favoriteLocationIds', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /family/{memberId} {
+        allow get: if isOwner(userId) && isValidId(memberId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(memberId) &&
+          incoming().keys().hasAll([
+            'userId', 'fullName', 'relationType', 'generationLevel', 'ageYears',
+            'occupation', 'personality', 'currentActivity', 'relationshipScore',
+            'familyHistory', 'birthCity', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'fullName', 'relationType', 'generationLevel', 'ageYears',
+            'occupation', 'personality', 'currentActivity', 'relationshipScore',
+            'familyHistory', 'birthCity', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidFamilyMember(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(memberId) &&
+          isValidFamilyMember(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'ageYears', 'occupation', 'currentActivity', 'relationshipScore', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(memberId);
+      }
+
+      match /responsibilities/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(itemId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'category', 'scheduledTime', 'locationName',
+            'completed', 'priority', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'category', 'scheduledTime', 'locationName',
+            'completed', 'priority', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidResponsibility(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(itemId) &&
+          isValidResponsibility(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'scheduledTime', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /applications/{appId} {
+        allow get: if isOwner(userId) && isValidId(appId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(appId) &&
+          incoming().keys().hasAll([
+            'userId', 'jobId', 'jobTitle', 'companyName', 'category', 'city',
+            'salaryAnnual', 'status', 'interviewScore', 'feedback', 'resumeSummary',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'jobId', 'jobTitle', 'companyName', 'category', 'city',
+            'salaryAnnual', 'status', 'interviewScore', 'feedback', 'resumeSummary',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidCareerApplication(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(appId) &&
+          isValidCareerApplication(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          existing().status in ['APPLIED', 'INTERVIEWING', 'OFFERED'] &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'interviewScore', 'feedback', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(appId);
+      }
+
+      match /academics/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(recordId) &&
+          incoming().keys().hasAll([
+            'userId', 'institutionName', 'institutionCity', 'level', 'courseName',
+            'subjectArea', 'progressPercent', 'attendancePercent', 'examScore',
+            'assignmentsDone', 'completed', 'certificateCode', 'completionDateLabel',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'institutionName', 'institutionCity', 'level', 'courseName',
+            'subjectArea', 'progressPercent', 'attendancePercent', 'examScore',
+            'assignmentsDone', 'completed', 'certificateCode', 'completionDateLabel',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidAcademicRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(recordId) &&
+          isValidAcademicRecord(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'progressPercent', 'attendancePercent', 'examScore', 'assignmentsDone',
+            'completed', 'certificateCode', 'completionDateLabel', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      match /assets/{assetId} {
+        allow get: if isOwner(userId) && isValidId(assetId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(assetId) &&
+          incoming().keys().hasAll([
+            'userId', 'assetType', 'title', 'subtitle', 'city',
+            'valueAmount', 'monthlyYield', 'details', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'assetType', 'title', 'subtitle', 'city',
+            'valueAmount', 'monthlyYield', 'details', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidVirtualAsset(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(assetId) &&
+          isValidVirtualAsset(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['subtitle', 'valueAmount', 'monthlyYield', 'details', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(assetId);
+      }
+
+      match /messages/{msgId} {
+        allow get: if isOwner(userId) && isValidId(msgId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(msgId) &&
+          incoming().keys().hasAll([
+            'userId', 'appChannel', 'senderName', 'senderType', 'subject',
+            'body', 'unread', 'timestampLabel', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'appChannel', 'senderName', 'senderType', 'subject',
+            'body', 'unread', 'timestampLabel', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidPhoneMessage(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(msgId) &&
+          isValidPhoneMessage(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestamp(incoming().updatedAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['unread', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(msgId);
+      }
+
+      match /safety_reports/{reportId} {
+        allow get: if isOwner(userId) && isValidId(reportId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(reportId) &&
+          incoming().keys().hasAll([
+            'userId', 'targetId', 'targetName', 'actionType', 'reason', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'targetId', 'targetName', 'actionType', 'reason', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidTimestamp(incoming().updatedAt) &&
+          isValidSafetyReport(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(reportId);
+      }
+    }
+
+    match /public_players/{playerId} {
+      allow get: if isSignedIn() && isValidId(playerId) &&
+        (request.auth.uid == playerId || resource.data.discoverable == true);
+      allow list: if isSignedIn() && resource.data.discoverable == true;
+
+      allow create: if isOwner(playerId) &&
+        isValidId(playerId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'city', 'country', 'occupation',
+          'socialStatus', 'discoverable', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'city', 'country', 'occupation',
+          'socialStatus', 'discoverable', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidTimestamp(incoming().updatedAt) &&
+        isValidPublicPlayer(incoming(), playerId);
+
+      allow update: if isOwner(playerId) &&
+        isValidId(playerId) &&
+        isValidPublicPlayer(incoming(), playerId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestamp(incoming().updatedAt) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'city', 'country', 'occupation', 'socialStatus', 'discoverable', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(playerId) && isValidId(playerId);
+    }
+  }
+}
